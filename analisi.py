@@ -1,3 +1,5 @@
+from math import isfinite
+
 from models import Configuracio, ResultatConfiguracio
 
 NUM_PUNTS = 5
@@ -8,10 +10,13 @@ def convertir_rssi(valor, nom_camp="RSSI"):
     """Converteix una entrada a un valor RSSI vàlid."""
     try:
         numero = float(str(valor).strip().replace(",", "."))
-    except ValueError:
-        raise ValueError("El valor de " + nom_camp + " no és un número vàlid.")
+    except (ValueError, TypeError):
+        raise ValueError("El valor de " + nom_camp + " no és correcte.")
 
-    if numero < -120 or numero > 0 or numero != numero:
+    if not isfinite(numero):
+        raise ValueError("El valor de " + nom_camp + " ha de ser un número finit.")
+
+    if numero < -120 or numero > 0:
         raise ValueError("El valor de " + nom_camp + " ha d'estar entre -120 i 0 dBm.")
 
     return numero
@@ -22,13 +27,27 @@ def validar_configuracions(configuracions):
     if len(configuracions) != NUM_CONFIGURACIONS:
         raise ValueError("Cal introduir exactament tres configuracions.")
 
+    if not isinstance(configuracions[0].mesures, dict):
+        raise ValueError("Les mesures han d'estar organitzades en un diccionari.")
+
     punts_referencia = []
     for punt in configuracions[0].mesures:
         punts_referencia.append(punt)
 
+    if len(punts_referencia) != NUM_PUNTS:
+        raise ValueError("Cada configuració ha de tenir cinc mesures.")
+
+    noms_configuracions = []
     configuracions_valides = []
 
     for configuracio in configuracions:
+        if configuracio.nom in noms_configuracions:
+            raise ValueError("Els noms de les configuracions han de ser diferents.")
+        noms_configuracions.append(configuracio.nom)
+
+        if not isinstance(configuracio.mesures, dict):
+            raise ValueError("Les mesures han d'estar organitzades en un diccionari.")
+
         if len(configuracio.mesures) != NUM_PUNTS:
             raise ValueError("Cada configuració ha de tenir cinc mesures.")
 
