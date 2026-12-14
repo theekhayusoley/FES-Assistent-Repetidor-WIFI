@@ -1,0 +1,37 @@
+{
+  "punts": ["Menjador", "Dormitori", "Cuina", "Despatx", "Passadís"],
+  "llindar": -67,
+  "configuracions": [
+    {
+      "nom": "Router sense repetidor",
+      "mesures": {
+        "Menjador": -48,
+        "Dormitori": -82,
+        "Cuina": -65,
+        "Despatx": -78,
+        "Passadís": -70
+      }
+    },
+    {
+      "nom": "Repetidor - endoll A",
+      "mesures": {
+        "Menjador": -52,
+        "Dormitori": -63,
+        "Cuina": -61,
+        "Despatx": -76,
+        "Passadís": -66
+      }
+    },
+    {
+      "nom": "Repetidor - endoll B",
+      "mesures": {
+        "Menjador": -55,
+        "Dormitori": -60,
+        "Cuina": -64,
+        "Despatx": -70,
+        "Passadís": -65
+      }
+    }
+  ],
+  "nota": "Dades sintètiques d'exemple; no són mesures reals d'un habitatge."
+}
