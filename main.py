@@ -1,15 +1,16 @@
 import flet as ft
 
 from analisi import comparar_configuracions, convertir_rssi
-from models import Configuracio
+from models import Configuracio, SistemaWiFi
 
-NOMS_CONFIGURACIO = [
+# Les configuracions i els punts per defecte són fixos, per això fem servir tuplas.
+NOMS_CONFIGURACIO = (
     "Router sense repetidor",
     "Repetidor - endoll A",
     "Repetidor - endoll B"
-]
+)
 
-PUNTS_PER_DEFECTE = ["Menjador", "Dormitori", "Cuina", "Despatx", "Passadís"]
+PUNTS_PER_DEFECTE = ("Menjador", "Dormitori", "Cuina", "Despatx", "Passadís")
 
 
 def main(page):
@@ -75,7 +76,9 @@ def main(page):
             punts.append(nom)
 
         valor_llindar = convertir_rssi(llindar.value, "llindar")
-        configuracions = []
+
+        # SistemaWiFi agrupa les tres configuracions en un mateix objecte.
+        sistema = SistemaWiFi()
 
         for j in range(3):
             nom_configuracio = NOMS_CONFIGURACIO[j]
@@ -86,9 +89,10 @@ def main(page):
                 valor = camps_mesures[i][j].value
                 mesures[punt] = convertir_rssi(valor, punt)
 
-            configuracions.append(Configuracio(nom_configuracio, mesures))
+            configuracio = Configuracio(nom_configuracio, mesures)
+            sistema.afegir_configuracio(configuracio)
 
-        return valor_llindar, configuracions
+        return valor_llindar, sistema.obtenir_configuracions()
 
     def analitzar_click(e):
         try:
