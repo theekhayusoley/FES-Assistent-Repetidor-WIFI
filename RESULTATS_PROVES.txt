@@ -1,17 +1,30 @@
 PROVES INICIALS - VERSIÓ BETA L3
 
-Comanda:
+Comanda executada:
 python -m unittest discover -s tests -v
 
-Proves incloses:
-- Una configuració guanya perquè té més punts que compleixen el llindar.
-- En cas d'empat, es compara el senyal del punt més feble.
-- Es detecta un empat final entre configuracions equivalents.
-- Es detecten mesures incompletes.
-- Es rebutgen valors RSSI incorrectes.
-- S'accepta la coma decimal.
-- Es rebutja un llindar incorrecte.
-- Es comprova que les tres configuracions utilitzin els mateixos punts.
+Resultat de l'execució al nostre entorn de desenvolupament:
+12 proves superades, 0 errors i 0 fallades.
 
-Nota:
-La demostració del flux principal es pot fer amb valors de prova introduïts manualment. Aquests valors no són mesures reals d'un habitatge.
+Distribució:
+- 9 proves de l'algoritme i la validació RSSI.
+- 2 proves de la classe SistemaWiFi.
+- 1 prova d'integració entre SistemaWiFi i l'algoritme.
+
+Casos comprovats:
+- Guanyador pel nombre de punts que compleixen el llindar.
+- Desempat pel senyal del punt més feble.
+- Empat final entre configuracions.
+- Mesures incompletes o punts diferents.
+- Rebuig de text no numèric i valors fora del rang.
+- Acceptació de la coma decimal.
+- Rebuig de valors no finits (nan i inf).
+- Afegir i recuperar configuracions del SistemaWiFi.
+- Rebuig de configuracions amb el mateix nom.
+- Recomanació final a partir de les configuracions organitzades pel sistema.
+
+Abast:
+Aquestes proves comproven les funcions Python, les classes i la seva integració. No substitueixen una prova manual de la interfície Flet.
+
+Pendent:
+Cal executar la suite també a l'ordinador de desenvolupament i comprovar manualment la interfície amb Flet. Les dades utilitzades en les proves són sintètiques i no són mesures reals d'un habitatge.
