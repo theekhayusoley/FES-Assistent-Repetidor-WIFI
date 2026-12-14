@@ -1,3 +1,5 @@
+from math import isfinite
+
 from models import Configuracio, ResultatConfiguracio
 
 NUM_PUNTS = 5
@@ -5,14 +7,17 @@ NUM_CONFIGURACIONS = 3
 
 
 def convertir_rssi(valor, nom_camp="RSSI"):
-    """Converteix el valor escrit per l'usuari a un número."""
+    """Converteix una entrada a un valor RSSI vàlid."""
     try:
         numero = float(str(valor).strip().replace(",", "."))
     except ValueError:
-        raise ValueError(f"El valor de {nom_camp} no és correcte.")
+        raise ValueError("El valor de " + nom_camp + " no és correcte.")
+
+    if not isfinite(numero):
+        raise ValueError("El valor de " + nom_camp + " ha de ser un número finit.")
 
     if numero < -120 or numero > 0:
-        raise ValueError(f"El valor de {nom_camp} ha d'estar entre -120 i 0 dBm.")
+        raise ValueError("El valor de " + nom_camp + " ha d'estar entre -120 i 0 dBm.")
 
     return numero
 
@@ -22,21 +27,23 @@ def validar_configuracions(configuracions):
     if len(configuracions) != NUM_CONFIGURACIONS:
         raise ValueError("Cal introduir tres configuracions.")
 
-    punts_referencia = None
+    punts_referencia = []
+    for punt in configuracions[0].mesures:
+        punts_referencia.append(punt)
+
     configuracions_valides = []
 
     for configuracio in configuracions:
         if len(configuracio.mesures) != NUM_PUNTS:
             raise ValueError("Cada configuració ha de tenir cinc mesures.")
 
-        if punts_referencia is None:
-            punts_referencia = []
-            for punt in configuracio.mesures:
-                punts_referencia.append(punt)
-        else:
-            for punt in punts_referencia:
-                if punt not in configuracio.mesures:
-                    raise ValueError("Les tres configuracions han de tenir els mateixos cinc punts.")
+        for punt in punts_referencia:
+            if punt not in configuracio.mesures:
+                raise ValueError("Les tres configuracions han de tenir els mateixos cinc punts.")
+
+        for punt in configuracio.mesures:
+            if punt not in punts_referencia:
+                raise ValueError("Les tres configuracions han de tenir els mateixos cinc punts.")
 
         mesures_valides = {}
         for punt in configuracio.mesures:
