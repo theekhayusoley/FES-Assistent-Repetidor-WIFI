@@ -1,26 +1,28 @@
 # Assistent per triar la ubicació d'un repetidor Wi-Fi
 
-Aplicació en Python amb Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en cinc punts d'un habitatge.
+## Versió beta L3
 
-## Què fa l'aplicació?
+Aquesta beta permet completar el flux principal del projecte: introduir les mesures RSSI de les tres configuracions, analitzar-les i veure la recomanació.
 
-1. Permet introduir cinc punts de mesura i un llindar RSSI.
-2. Recull cinc mesures per a cadascuna de les tres configuracions: router sol, repetidor a l'endoll A i repetidor a l'endoll B.
-3. Compta quants punts arriben al llindar.
-4. En cas d'empat, compara el senyal del punt més feble.
-5. Mostra la configuració recomanada i els punts amb cobertura insuficient.
-6. Permet desar i carregar les mesures en un fitxer JSON.
+## Funcionalitats disponibles
 
-Les mesures s'obtenen amb una eina externa d'anàlisi Wi-Fi i s'introdueixen manualment. L'aplicació no mesura el senyal automàticament.
+- Introduir els noms de cinc punts de mesura.
+- Introduir les quinze mesures RSSI en dBm.
+- Escollir el llindar mínim de senyal.
+- Comparar el router sense repetidor amb dues ubicacions candidates del repetidor.
+- Mostrar quants punts compleixen el llindar i quins punts queden per sota.
+- Recomanar una configuració o indicar un empat.
+
+Les mesures s'obtenen amb una eina externa i s'introdueixen manualment. Cal utilitzar el mateix dispositiu i els mateixos punts en les tres configuracions. L'aplicació no mesura el Wi-Fi automàticament.
 
 ## Requisits
 
 - Python 3.10 o superior.
 - Flet 1.1.2.
 
-## Obrir i executar amb Visual Studio Code (Windows)
+## Executar amb Visual Studio Code (Windows)
 
-1. Obre la carpeta del projecte amb Visual Studio Code.
+1. Obre aquesta carpeta amb Visual Studio Code.
 2. Obre el terminal integrat: **Terminal > New Terminal**.
 3. Crea l'entorn virtual:
 
@@ -28,7 +30,7 @@ Les mesures s'obtenen amb una eina externa d'anàlisi Wi-Fi i s'introdueixen man
 python -m venv .venv
 ```
 
-4. Instal·la Flet dins de l'entorn virtual:
+4. Instal·la Flet:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -40,32 +42,46 @@ python -m venv .venv
 .\.venv\Scripts\flet.exe run main.py
 ```
 
-## Proves
+## Proves inicials
 
-Per executar les proves automatitzades:
+Executa les proves amb:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
+La beta inclou proves del criteri principal, del desempat, dels empats, de la validació RSSI, de la classe `SistemaWiFi` i una prova d'integració entre el sistema i l'algoritme.
+
 ## Estructura del projecte
 
-- `main.py`: interfície gràfica amb Flet.
-- `models.py`: classes de les configuracions i dels resultats.
-- `analisi.py`: validació de les mesures i comparació de cobertura.
-- `storage.py`: desament i càrrega de dades JSON.
-- `data/`: fitxer amb mesures d'exemple.
-- `tests/`: proves de l'algoritme i de l'emmagatzematge.
+- `main.py`: interfície gràfica amb Flet i flux d'entrada/anàlisi.
+- `models.py`: classes `Configuracio`, `ResultatConfiguracio` i `SistemaWiFi`.
+- `analisi.py`: conversió, validació i comparació de les mesures.
+- `tests/`: proves unitàries i d'integració.
+- `requirements.txt`: biblioteca necessària per a la interfície.
 
-## Estat de la versió beta
+## Conceptes de classe utilitzats
 
-La interfície gràfica s'ha executat correctament i s'ha comprovat el flux principal d'introducció de mesures i comparació de les tres configuracions amb dades d'exemple. Les proves automatitzades de l'algoritme i de l'emmagatzematge també s'han executat correctament.
+- Tuples per representar els noms fixos de les configuracions i els punts per defecte.
+- Mòduls propis i importacions per separar el programa.
+- Funcions, condicionals, bucles, llistes i diccionaris.
+- Classes, objectes, `__init__()` i `self`.
+- Composició: `SistemaWiFi` conté les configuracions.
+- Excepcions `ValueError` per rebutjar dades incorrectes.
+- `unittest` per provar els càlculs i el funcionament conjunt.
 
-Queda pendent provar el desament i la recuperació des de la interfície amb una sessió completa i fer mesures reals en un habitatge.
+## Dificultats trobades
 
-## Limitacions
+La principal dificultat és interpretar els valors RSSI, perquè són negatius i un valor més proper a zero representa un senyal més fort. Per això, el criteri de desempat no consisteix a seleccionar el valor numèric més petit, sinó el valor més alt del punt més feble.
 
-- Es comparen cinc punts i tres configuracions fixes.
-- Les mesures s'introdueixen manualment.
-- S'utilitza un únic llindar per a les tres configuracions.
-- Només s'avalua el nivell RSSI; no es mesuren velocitat, latència ni interferències.
+Una altra dificultat és assegurar que les tres configuracions utilitzin exactament els mateixos cinc punts i que no hi hagi mesures buides, no numèriques o no finites. També cal organitzar les configuracions de manera que la interfície i l'algoritme treballin amb les mateixes dades.
+
+## Feina pendent després de la beta
+
+- Afegir el desament i la recuperació de les mesures amb fitxers JSON.
+- Fer proves amb mesures reals d'un habitatge.
+- Comprovar l'ús de la interfície des del navegador d'un mòbil a la mateixa xarxa local.
+- Fer una prova manual completa de la interfície amb dades vàlides i incorrectes.
+- Revisar la presentació dels resultats.
+
+Aquesta beta se centra en el flux principal de comparació. Les funcions de desament i càrrega s'incorporaran en la versió final.

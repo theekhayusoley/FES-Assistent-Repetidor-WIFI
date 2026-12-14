@@ -1,19 +1,30 @@
-RESULTATS DE LES PROVES INICIALS
+PROVES INICIALS - VERSIÓ BETA L3
 
-Comanda: python -m unittest discover -s tests -v
-Resultat: 11 proves superades, 0 errors, 0 fallades.
+Comanda executada:
+python -m unittest discover -s tests -v
+
+Resultat de l'execució al nostre entorn de desenvolupament:
+12 proves superades, 0 errors i 0 fallades.
+
+Distribució:
+- 9 proves de l'algoritme i la validació RSSI.
+- 2 proves de la classe SistemaWiFi.
+- 1 prova d'integració entre SistemaWiFi i l'algoritme.
 
 Casos comprovats:
-- Guanya la configuració amb més punts que compleixen el llindar.
-- Desempat mitjançant el senyal del punt més feble.
-- Empat final entre configuracions equivalents.
-- Detecció de mesures incompletes.
-- Rebuig de valors RSSI incorrectes i llindar invàlid.
-- Acceptació de coma decimal.
-- Detecció de punts de mesura diferents entre configuracions.
-- Desament i càrrega de fitxers JSON.
-- Gestió de fitxers JSON inexistents o mal formats.
+- Guanyador pel nombre de punts que compleixen el llindar.
+- Desempat pel senyal del punt més feble.
+- Empat final entre configuracions.
+- Mesures incompletes o punts diferents.
+- Rebuig de text no numèric i valors fora del rang.
+- Acceptació de la coma decimal.
+- Rebuig de valors no finits (nan i inf).
+- Afegir i recuperar configuracions del SistemaWiFi.
+- Rebuig de configuracions amb el mateix nom.
+- Recomanació final a partir de les configuracions organitzades pel sistema.
 
-La interfície Flet també s'ha obert en un ordinador i s'ha comprovat visualment el càlcul de cobertura amb dades introduïdes manualment.
+Abast:
+Aquestes proves comproven les funcions Python, les classes i la seva integració. No substitueixen una prova manual de la interfície Flet.
 
-Nota: les dades utilitzades per a aquesta demostració són d'exemple i no representen mesures reals d'un habitatge. Encara queda pendent fer una prova completa de desament i recuperació des de la interfície.
+Pendent:
+Cal executar la suite també a l'ordinador de desenvolupament i comprovar manualment la interfície amb Flet. Les dades utilitzades en les proves són sintètiques i no són mesures reals d'un habitatge.

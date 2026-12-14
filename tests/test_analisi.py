@@ -9,7 +9,11 @@ class TestAnalisi(unittest.TestCase):
         self.punts = ["Menjador", "Dormitori", "Cuina", "Despatx", "Passadis"]
 
     def crear_configuracio(self, nom, valors):
-        mesures = dict(zip(self.punts, valors))
+        mesures = {}
+
+        for i in range(len(self.punts)):
+            mesures[self.punts[i]] = valors[i]
+
         return Configuracio(nom, mesures)
 
     def test_guanya_configuracio_amb_mes_punts_correctes(self):
@@ -38,7 +42,7 @@ class TestAnalisi(unittest.TestCase):
             self.crear_configuracio("Endoll B", [-50, -65, -65, -65, -85])
         ]
         resultat = comparar_configuracions(configuracions, -67)
-        self.assertEqual(set(resultat["guanyadores"]), {"Router", "Endoll A"})
+        self.assertEqual(resultat["guanyadores"], ["Router", "Endoll A"])
 
     def test_falten_mesures(self):
         configuracions = [
@@ -54,9 +58,17 @@ class TestAnalisi(unittest.TestCase):
             convertir_rssi("no és un número")
         with self.assertRaises(ValueError):
             convertir_rssi(-130)
+        with self.assertRaises(ValueError):
+            convertir_rssi(1)
 
     def test_accepta_coma_decimal(self):
         self.assertEqual(convertir_rssi("-65,5"), -65.5)
+
+    def test_rebutja_nombres_no_finis(self):
+        with self.assertRaises(ValueError):
+            convertir_rssi("nan")
+        with self.assertRaises(ValueError):
+            convertir_rssi("inf")
 
     def test_llindar_incorrecte(self):
         configuracions = [
