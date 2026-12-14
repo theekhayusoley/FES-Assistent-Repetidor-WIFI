@@ -2,18 +2,18 @@
 
 ## Versió beta L3
 
-Aquesta és una primera versió executable del projecte. Permet introduir les mesures RSSI, comparar les tres configuracions i veure quina ofereix millor cobertura.
+Aquesta beta permet completar el flux principal del projecte: introduir les mesures RSSI de les tres configuracions, analitzar-les i veure la recomanació.
 
-## Funcionalitats de la beta
+## Funcionalitats disponibles
 
 - Introduir els noms de cinc punts de mesura.
 - Introduir les quinze mesures RSSI en dBm.
 - Escollir el llindar mínim de senyal.
 - Comparar el router sense repetidor amb dues ubicacions candidates del repetidor.
-- Mostrar quants punts compleixen el llindar i quins punts tenen un senyal més feble.
+- Mostrar quants punts compleixen el llindar i quins punts queden per sota.
 - Recomanar una configuració o indicar un empat.
 
-Les mesures s'obtenen amb una eina externa i s'introdueixen manualment. L'aplicació no mesura el Wi-Fi automàticament.
+Les mesures s'obtenen amb una eina externa i s'introdueixen manualment. Cal utilitzar el mateix dispositiu i els mateixos punts en les tres configuracions. L'aplicació no mesura el Wi-Fi automàticament.
 
 ## Requisits
 
@@ -23,7 +23,7 @@ Les mesures s'obtenen amb una eina externa i s'introdueixen manualment. L'aplica
 ## Executar amb Visual Studio Code (Windows)
 
 1. Obre aquesta carpeta amb Visual Studio Code.
-2. Obre el terminal: **Terminal > New Terminal**.
+2. Obre el terminal integrat: **Terminal > New Terminal**.
 3. Crea l'entorn virtual:
 
 ```powershell
@@ -44,29 +44,44 @@ python -m venv .venv
 
 ## Proves inicials
 
+Executa les proves amb:
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Les proves comproven els dos criteris de comparació, els empats i la detecció de dades incompletes o incorrectes.
+La beta inclou proves del criteri principal, del desempat, dels empats, de la validació RSSI, de la classe `SistemaWiFi` i una prova d'integració entre el sistema i l'algoritme.
 
-## Estructura
+## Estructura del projecte
 
-- `main.py`: interfície gràfica amb Flet.
-- `models.py`: classes per representar les configuracions i els resultats.
-- `analisi.py`: validació de les mesures i algoritme de comparació.
-- `tests/`: proves inicials de l'algoritme.
+- `main.py`: interfície gràfica amb Flet i flux d'entrada/anàlisi.
+- `models.py`: classes `Configuracio`, `ResultatConfiguracio` i `SistemaWiFi`.
+- `analisi.py`: conversió, validació i comparació de les mesures.
+- `tests/`: proves unitàries i d'integració.
 - `requirements.txt`: biblioteca necessària per a la interfície.
+
+## Conceptes de classe utilitzats
+
+- Tuples per representar els noms fixos de les configuracions i els punts per defecte.
+- Mòduls propis i importacions per separar el programa.
+- Funcions, condicionals, bucles, llistes i diccionaris.
+- Classes, objectes, `__init__()` i `self`.
+- Composició: `SistemaWiFi` conté les configuracions.
+- Excepcions `ValueError` per rebutjar dades incorrectes.
+- `unittest` per provar els càlculs i el funcionament conjunt.
 
 ## Dificultats trobades
 
-La principal dificultat és interpretar correctament els valors RSSI, ja que són negatius i els valors més propers a zero indiquen un senyal més fort. També cal comprovar que les tres configuracions utilitzin els mateixos cinc punts i que no falti cap mesura.
+La principal dificultat és interpretar els valors RSSI, perquè són negatius i un valor més proper a zero representa un senyal més fort. Per això, el criteri de desempat no consisteix a seleccionar el valor numèric més petit, sinó el valor més alt del punt més feble.
+
+Una altra dificultat és assegurar que les tres configuracions utilitzin exactament els mateixos cinc punts i que no hi hagi mesures buides, no numèriques o no finites. També cal organitzar les configuracions de manera que la interfície i l'algoritme treballin amb les mateixes dades.
 
 ## Feina pendent després de la beta
 
-- Afegir el desament i la recuperació de mesures amb fitxers JSON.
+- Afegir el desament i la recuperació de les mesures amb fitxers JSON.
 - Fer proves amb mesures reals d'un habitatge.
-- Comprovar l'ús de l'aplicació des del navegador d'un mòbil.
-- Revisar possibles errors i millorar la presentació dels resultats.
+- Comprovar l'ús de la interfície des del navegador d'un mòbil a la mateixa xarxa local.
+- Fer una prova manual completa de la interfície amb dades vàlides i incorrectes.
+- Revisar la presentació dels resultats.
 
-Aquesta beta només implementa el flux principal de comparació. Les funcions de desament i càrrega s'incorporaran en una versió posterior.
+Aquesta beta se centra en el flux principal de comparació. Les funcions de desament i càrrega s'incorporaran en la versió final.
