@@ -1,6 +1,6 @@
 # Assistent per triar la ubicació d'un repetidor Wi-Fi
 
-Aplicació en Python amb Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en cinc punts d'un habitatge.
+Aplicació en Python amb una interfície gràfica Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en cinc punts d'un habitatge.
 
 ## Funcionament
 
@@ -48,30 +48,37 @@ python -m venv .venv
 .\.venv\Scripts\flet.exe run main.py
 ```
 
-Quan desis les mesures, es crearà el fitxer `mesures.json` a la carpeta del projecte.
+Les mesures es desen al fitxer `mesures.json`, situat a la carpeta del projecte.
 
 ## Proves
 
-Executa les proves automatitzades amb:
+Executa totes les proves automatitzades amb:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Les proves comproven els dos criteris de comparació, els empats, les dades incorrectes i el desament i la càrrega JSON.
+Les proves cobreixen l'algoritme, els criteris de desempat, la validació de les dades, la classe `SistemaWiFi`, la persistència JSON i la integració entre aquests components.
 
 ## Estructura del projecte
 
-- `main.py`: interfície gràfica i accions dels botons.
-- `models.py`: classes per representar les configuracions i els resultats.
-- `analisi.py`: validació de les mesures i algoritme de comparació.
-- `storage.py`: desament i càrrega de dades JSON.
-- `tests/`: proves automatitzades amb `unittest`.
+- `main.py`: interfície gràfica Flet i accions dels botons.
+- `models.py`: classes `Configuracio`, `ResultatConfiguracio` i `SistemaWiFi`.
+- `analisi.py`: conversió, validació i algoritme de comparació.
+- `storage.py`: lectura i escriptura de dades JSON.
+- `tests/`: proves unitàries i d'integració.
+- `data/mesures_exemple.json`: dades sintètiques per provar el projecte.
 - `requirements.txt`: biblioteca necessària per a la interfície.
+
+## Conceptes de programació utilitzats
+
+El projecte utilitza variables, condicionals, bucles, funcions, llistes, diccionaris i tuples. També incorpora mòduls propis, classes i objectes, composició mitjançant `SistemaWiFi`, excepcions, fitxers amb `Path`, JSON i proves amb `unittest`.
+
+No s'utilitza herència ni SQLite perquè no són necessaris per a les funcionalitats d'aquest projecte.
 
 ## Limitacions
 
 - Es comparen cinc punts i tres configuracions fixes.
 - Les mesures s'introdueixen manualment.
 - S'utilitza un únic llindar per a les tres configuracions.
-- Només s'avalua el nivell RSSI; no es mesuren velocitat, latència ni interferències.
+- Només s'avalua el nivell RSSI; no es mesuren velocitat, latència, jitter ni interferències.
