@@ -2,7 +2,7 @@ from math import isfinite
 
 from models import Configuracio, ResultatConfiguracio
 
-NUM_PUNTS = 5
+NUM_PUNTS_MAX = 5
 NUM_CONFIGURACIONS = 3
 
 
@@ -23,7 +23,7 @@ def convertir_rssi(valor, nom_camp="RSSI"):
 
 
 def validar_configuracions(configuracions):
-    """Comprova que hi hagi tres configuracions amb els mateixos cinc punts."""
+    """Comprova que hi hagi tres configuracions amb els mateixos punts."""
     if len(configuracions) != NUM_CONFIGURACIONS:
         raise ValueError("Cal introduir exactament tres configuracions.")
 
@@ -34,13 +34,17 @@ def validar_configuracions(configuracions):
     for punt in configuracions[0].mesures:
         punts_referencia.append(punt)
 
-    if len(punts_referencia) != NUM_PUNTS:
-        raise ValueError("Cada configuració ha de tenir cinc mesures.")
+    num_punts = len(punts_referencia)
+    if num_punts < 1 or num_punts > NUM_PUNTS_MAX:
+        raise ValueError("Cal comparar entre un i cinc punts de mesura.")
 
     noms_configuracions = []
     configuracions_valides = []
 
     for configuracio in configuracions:
+        if not isinstance(configuracio.nom, str) or configuracio.nom.strip() == "":
+            raise ValueError("El nom de cada configuració és obligatori.")
+
         if configuracio.nom in noms_configuracions:
             raise ValueError("Els noms de les configuracions han de ser diferents.")
         noms_configuracions.append(configuracio.nom)
@@ -48,16 +52,16 @@ def validar_configuracions(configuracions):
         if not isinstance(configuracio.mesures, dict):
             raise ValueError("Les mesures han d'estar organitzades en un diccionari.")
 
-        if len(configuracio.mesures) != NUM_PUNTS:
-            raise ValueError("Cada configuració ha de tenir cinc mesures.")
+        if len(configuracio.mesures) != num_punts:
+            raise ValueError("Les tres configuracions han de tenir el mateix nombre de mesures.")
 
         for punt in punts_referencia:
             if punt not in configuracio.mesures:
-                raise ValueError("Les tres configuracions han de tenir els mateixos cinc punts.")
+                raise ValueError("Les tres configuracions han de tenir els mateixos punts.")
 
         for punt in configuracio.mesures:
             if punt not in punts_referencia:
-                raise ValueError("Les tres configuracions han de tenir els mateixos cinc punts.")
+                raise ValueError("Les tres configuracions han de tenir els mateixos punts.")
 
         mesures_valides = {}
         for punt in configuracio.mesures:
@@ -85,7 +89,7 @@ def analitzar_configuracio(configuracio, llindar):
         if senyal_minim is None or valor < senyal_minim:
             senyal_minim = valor
 
-    punts_correctes = NUM_PUNTS - len(punts_febles)
+    punts_correctes = len(configuracio.mesures) - len(punts_febles)
 
     return ResultatConfiguracio(
         configuracio.nom,
@@ -99,6 +103,7 @@ def comparar_configuracions(configuracions, llindar):
     """Compara les tres configuracions segons els dos criteris del projecte."""
     llindar = convertir_rssi(llindar, "llindar")
     configuracions = validar_configuracions(configuracions)
+    num_punts = len(configuracions[0].mesures)
 
     resultats = []
     for configuracio in configuracions:
@@ -129,6 +134,7 @@ def comparar_configuracions(configuracions, llindar):
 
     return {
         "llindar": llindar,
+        "num_punts": num_punts,
         "resultats": resultats,
         "guanyadores": guanyadores
     }
