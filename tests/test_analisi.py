@@ -11,7 +11,7 @@ class TestAnalisi(unittest.TestCase):
     def crear_configuracio(self, nom, valors):
         mesures = {}
 
-        for i in range(len(self.punts)):
+        for i in range(len(valors)):
             mesures[self.punts[i]] = valors[i]
 
         return Configuracio(nom, mesures)
@@ -24,6 +24,7 @@ class TestAnalisi(unittest.TestCase):
         ]
         resultat = comparar_configuracions(configuracions, -67)
         self.assertEqual(resultat["guanyadores"], ["Endoll A"])
+        self.assertEqual(resultat["num_punts"], 5)
 
     def test_desempat_amb_el_punt_mes_feble(self):
         configuracions = [
@@ -43,6 +44,54 @@ class TestAnalisi(unittest.TestCase):
         ]
         resultat = comparar_configuracions(configuracions, -67)
         self.assertEqual(resultat["guanyadores"], ["Router", "Endoll A"])
+
+    def test_comparar_un_punt(self):
+        configuracions = [
+            self.crear_configuracio("Router", [-70]),
+            self.crear_configuracio("Endoll A", [-60]),
+            self.crear_configuracio("Endoll B", [-65])
+        ]
+        resultat = comparar_configuracions(configuracions, -67)
+
+        self.assertEqual(resultat["num_punts"], 1)
+        self.assertEqual(resultat["resultats"][0].punts_correctes, 0)
+        self.assertEqual(resultat["resultats"][1].punts_correctes, 1)
+        self.assertEqual(resultat["guanyadores"], ["Endoll A"])
+
+    def test_comparar_tres_punts(self):
+        configuracions = [
+            self.crear_configuracio("Router", [-50, -80, -80]),
+            self.crear_configuracio("Endoll A", [-55, -60, -65]),
+            self.crear_configuracio("Endoll B", [-55, -70, -75])
+        ]
+        resultat = comparar_configuracions(configuracions, -67)
+
+        self.assertEqual(resultat["num_punts"], 3)
+        self.assertEqual(resultat["resultats"][1].punts_correctes, 3)
+        self.assertEqual(resultat["guanyadores"], ["Endoll A"])
+
+    def test_no_permet_zero_punts(self):
+        configuracions = [
+            Configuracio("Router", {}),
+            Configuracio("Endoll A", {}),
+            Configuracio("Endoll B", {})
+        ]
+        with self.assertRaises(ValueError):
+            comparar_configuracions(configuracions, -67)
+
+    def test_no_permet_mes_de_cinc_punts(self):
+        noms = ["A", "B", "C", "D", "E", "F"]
+        mesures = {}
+        for punt in noms:
+            mesures[punt] = -60
+
+        configuracions = [
+            Configuracio("Router", mesures),
+            Configuracio("Endoll A", mesures),
+            Configuracio("Endoll B", mesures)
+        ]
+        with self.assertRaises(ValueError):
+            comparar_configuracions(configuracions, -67)
 
     def test_falten_mesures(self):
         configuracions = [
@@ -86,13 +135,6 @@ class TestAnalisi(unittest.TestCase):
             self.crear_configuracio("Router", [-50, -60, -60, -60, -80]),
             Configuracio("Endoll A", {"A": -50, "B": -60, "C": -60, "D": -60, "E": -80}),
             self.crear_configuracio("Endoll B", [-50, -60, -60, -60, -80])
-        ]
-        with self.assertRaises(ValueError):
-            comparar_configuracions(configuracions, -67)
-
-    def test_calen_exactament_tres_configuracions(self):
-        configuracions = [
-            self.crear_configuracio("Router", [-50, -60, -70, -80, -65])
         ]
         with self.assertRaises(ValueError):
             comparar_configuracions(configuracions, -67)
