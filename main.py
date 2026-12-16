@@ -26,6 +26,11 @@ def main(page):
         value="-67",
         width=230
     )
+    camp_nombre_punts = ft.TextField(
+        label="Nombre de punts a comparar (1-5)",
+        value="5",
+        width=230
+    )
 
     camps_punts = []
     camps_mesures = []
@@ -69,19 +74,27 @@ def main(page):
         )
 
     missatge = ft.Text(
-        "Introdueix les quinze mesures RSSI i prem «Analitzar cobertura»."
+        "Tria entre 1 i 5 punts. Omple les primeres files indicades per comparar."
     )
     resultats = ft.Column(spacing=8)
 
     def recollir_dades():
-        """Recull i valida els camps de la interfície."""
+        """Recull i valida els camps actius de la interfície."""
+        try:
+            num_punts = int(camp_nombre_punts.value.strip())
+        except (ValueError, AttributeError):
+            raise ValueError("El nombre de punts ha de ser un número entre 1 i 5.")
+
+        if num_punts < 1 or num_punts > 5:
+            raise ValueError("Has de seleccionar entre un i cinc punts.")
+
         punts = []
 
-        for camp in camps_punts:
-            nom = camp.value.strip()
+        for i in range(num_punts):
+            nom = camps_punts[i].value.strip()
 
             if nom == "":
-                raise ValueError("Cal escriure el nom dels cinc punts.")
+                raise ValueError("Cal escriure el nom del punt " + str(i + 1) + ".")
 
             if nom in punts:
                 raise ValueError("Els noms dels punts han de ser diferents.")
@@ -94,7 +107,7 @@ def main(page):
         for j in range(3):
             mesures = {}
 
-            for i in range(5):
+            for i in range(num_punts):
                 punt = punts[i]
                 valor = camps_mesures[i][j].value
                 nom_camp = NOMS_CONFIGURACIO[j] + " / " + punt
@@ -122,6 +135,8 @@ def main(page):
             ft.Text(text_recomanacio, size=18, weight=ft.FontWeight.BOLD)
         )
 
+        num_punts = comparacio["num_punts"]
+
         for resultat in comparacio["resultats"]:
             if len(resultat.punts_febles) > 0:
                 febles = ", ".join(resultat.punts_febles)
@@ -136,7 +151,9 @@ def main(page):
                             ft.Text(
                                 "Cobertura suficient: "
                                 + str(resultat.punts_correctes)
-                                + "/5 punts"
+                                + "/"
+                                + str(num_punts)
+                                + " punts"
                             ),
                             ft.Text(
                                 "Senyal del punt més feble: "
@@ -172,7 +189,9 @@ def main(page):
         try:
             punts, llindar, configuracions = recollir_dades()
             guardar_dades(punts, llindar, configuracions, FITXER_DADES)
-            missatge.value = "Mesures desades correctament a " + str(FITXER_DADES.name) + "."
+            missatge.value = (
+                "Mesures desades correctament a " + str(FITXER_DADES.name) + "."
+            )
             missatge.color = "#166534"
 
         except (ValueError, OSError) as error:
@@ -186,17 +205,25 @@ def main(page):
             dades = carregar_dades(FITXER_DADES)
             punts = dades["punts"]
             configuracions = dades["configuracions"]
+            num_punts = len(punts)
 
+            camp_nombre_punts.value = str(num_punts)
             camp_llindar.value = str(dades["llindar"])
 
             for i in range(5):
-                camps_punts[i].value = punts[i]
+                if i < num_punts:
+                    camps_punts[i].value = punts[i]
+                else:
+                    camps_punts[i].value = PUNTS_PER_DEFECTE[i]
 
             for j in range(3):
                 mesures = configuracions[j].mesures
 
                 for i in range(5):
-                    camps_mesures[i][j].value = str(mesures[punts[i]])
+                    if i < num_punts:
+                        camps_mesures[i][j].value = str(mesures[punts[i]])
+                    else:
+                        camps_mesures[i][j].value = ""
 
             resultats.controls.clear()
             missatge.value = "Mesures carregades correctament."
@@ -217,11 +244,17 @@ def main(page):
         ),
         ft.Text(
             "Compara el router sol amb dues ubicacions candidates del repetidor. "
-            "Utilitza el mateix dispositiu i els mateixos cinc punts per a les mesures."
+            "Utilitza el mateix dispositiu i els mateixos punts per a les mesures."
         ),
         ft.Divider(),
-        ft.Text("1. Llindar de cobertura", size=18, weight=ft.FontWeight.BOLD),
+        ft.Text("1. Paràmetres de comparació", size=18, weight=ft.FontWeight.BOLD),
         camp_llindar,
+        camp_nombre_punts,
+        ft.Text(
+            "S'utilitzaran les primeres files indicades. "
+            "Per a cada punt cal introduir les tres mesures.",
+            size=12
+        ),
         ft.Text("2. Mesures de la xarxa", size=18, weight=ft.FontWeight.BOLD)
     ]
 
