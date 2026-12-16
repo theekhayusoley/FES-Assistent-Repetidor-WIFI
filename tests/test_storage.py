@@ -9,20 +9,21 @@ from storage import carregar_dades, guardar_dades
 
 class TestStorage(unittest.TestCase):
     def crear_configuracions(self, punts):
-        return [
-            Configuracio("Router", {
-                punts[0]: -50, punts[1]: -60, punts[2]: -70,
-                punts[3]: -80, punts[4]: -65
-            }),
-            Configuracio("Endoll A", {
-                punts[0]: -51, punts[1]: -61, punts[2]: -71,
-                punts[3]: -81, punts[4]: -66
-            }),
-            Configuracio("Endoll B", {
-                punts[0]: -52, punts[1]: -62, punts[2]: -72,
-                punts[3]: -82, punts[4]: -67
-            })
+        valors = [
+            [-50, -60, -70, -80, -65],
+            [-51, -61, -71, -81, -66],
+            [-52, -62, -72, -82, -67]
         ]
+        noms = ["Router", "Endoll A", "Endoll B"]
+        configuracions = []
+
+        for j in range(3):
+            mesures = {}
+            for i in range(len(punts)):
+                mesures[punts[i]] = valors[j][i]
+            configuracions.append(Configuracio(noms[j], mesures))
+
+        return configuracions
 
     def test_desar_i_carregar(self):
         with tempfile.TemporaryDirectory() as carpeta:
@@ -37,6 +38,32 @@ class TestStorage(unittest.TestCase):
             self.assertEqual(dades["punts"], punts)
             self.assertEqual(len(dades["configuracions"]), 3)
             self.assertEqual(dades["configuracions"][0].mesures["Sala"], -50)
+
+    def test_desar_i_carregar_diferents_quantitats_de_punts(self):
+        for num_punts in [1, 3, 5]:
+            with self.subTest(num_punts=num_punts):
+                with tempfile.TemporaryDirectory() as carpeta:
+                    ruta = Path(carpeta) / "mesures.json"
+                    punts = ["Punt " + str(i + 1) for i in range(num_punts)]
+                    configuracions = self.crear_configuracions(punts)
+
+                    guardar_dades(punts, -67, configuracions, ruta)
+                    dades = carregar_dades(ruta)
+
+                    self.assertEqual(len(dades["punts"]), num_punts)
+                    for configuracio in dades["configuracions"]:
+                        self.assertEqual(len(configuracio.mesures), num_punts)
+
+    def test_no_permet_desar_zero_punts(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / "mesures.json"
+            configuracions = [
+                Configuracio("Router", {}),
+                Configuracio("Endoll A", {}),
+                Configuracio("Endoll B", {})
+            ]
+            with self.assertRaises(ValueError):
+                guardar_dades([], -67, configuracions, ruta)
 
     def test_fitxer_inexistent(self):
         with tempfile.TemporaryDirectory() as carpeta:
