@@ -1,16 +1,18 @@
 # Assistent per triar la ubicació d'un repetidor Wi-Fi
 
-Aplicació en Python amb una interfície gràfica Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en cinc punts d'un habitatge.
+Aplicació en Python amb una interfície gràfica Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en entre un i cinc punts d'un habitatge.
 
 ## Funcionament
 
 1. Escriu un llindar mínim de cobertura en dBm.
-2. Introdueix els noms dels cinc punts de mesura.
-3. Introdueix les quinze mesures RSSI: cinc per al router sense repetidor, cinc per al repetidor a l'endoll A i cinc per al repetidor a l'endoll B.
+2. Tria quants punts vols comparar, entre un i cinc.
+3. Introdueix els noms dels punts a les primeres files i les seves mesures RSSI per a les tres configuracions.
 4. Prem **Analitzar cobertura** per veure els resultats i la configuració recomanada.
 5. Fes servir **Desar mesures** i **Carregar mesures** per guardar o recuperar les dades en un fitxer JSON.
 
-Les mesures s'obtenen amb una eina externa d'anàlisi Wi-Fi i s'introdueixen manualment. Cal utilitzar el mateix dispositiu als mateixos cinc punts per comparar les configuracions. L'aplicació no mesura el Wi-Fi automàticament.
+Per a cada punt seleccionat cal introduir les tres mesures: router sense repetidor, repetidor a l'endoll A i repetidor a l'endoll B. Les tres configuracions sempre es comparen als mateixos punts. Les files posteriors al nombre seleccionat no s'utilitzen.
+
+Les mesures s'obtenen amb una eina externa d'anàlisi Wi-Fi i s'introdueixen manualment. Cal utilitzar el mateix dispositiu als mateixos punts per comparar les configuracions. L'aplicació no mesura el Wi-Fi automàticament.
 
 ## Criteris de comparació
 
@@ -78,7 +80,7 @@ No s'utilitza herència ni SQLite perquè no són necessaris per a les funcional
 
 ## Limitacions
 
-- Es comparen cinc punts i tres configuracions fixes.
+- Es comparen un màxim de cinc punts i tres configuracions fixes.
 - Les mesures s'introdueixen manualment.
 - S'utilitza un únic llindar per a les tres configuracions.
 - Només s'avalua el nivell RSSI; no es mesuren velocitat, latència, jitter ni interferències.
