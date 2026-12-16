@@ -26,12 +26,11 @@ def main(page):
         value="-67",
         width=230
     )
-    camp_nombre_punts = ft.TextField(
-        label="Nombre de punts a comparar (1-5)",
-        value="5",
-        width=230
-    )
 
+    missatge = ft.Text(
+        "Tria entre 1 i 5 punts. Per cada punt cal introduir les tres mesures."
+    )
+    resultats = ft.Column(spacing=8)
     camps_punts = []
     camps_mesures = []
     targetes = []
@@ -73,13 +72,38 @@ def main(page):
             )
         )
 
-    missatge = ft.Text(
-        "Tria entre 1 i 5 punts. Omple les primeres files indicades per comparar."
+    def actualitzar_visibilitat_punts(e=None):
+        """Mostra només les files que s'han seleccionat."""
+        try:
+            num_punts = int(camp_nombre_punts.value.strip())
+        except (ValueError, AttributeError):
+            missatge.value = "El nombre de punts ha de ser un número entre 1 i 5."
+            missatge.color = "#b91c1c"
+            page.update()
+            return
+
+        if num_punts < 1 or num_punts > 5:
+            missatge.value = "Has de seleccionar entre un i cinc punts."
+            missatge.color = "#b91c1c"
+            page.update()
+            return
+
+        for i in range(5):
+            targetes[i].visible = i < num_punts
+
+        missatge.value = "Introdueix les tres mesures per a cada punt visible."
+        missatge.color = "#334155"
+        page.update()
+
+    camp_nombre_punts = ft.TextField(
+        label="Nombre de punts a comparar (1-5)",
+        value="5",
+        width=230,
+        on_change=actualitzar_visibilitat_punts
     )
-    resultats = ft.Column(spacing=8)
 
     def recollir_dades():
-        """Recull i valida els camps actius de la interfície."""
+        """Recull i valida els camps dels punts seleccionats."""
         try:
             num_punts = int(camp_nombre_punts.value.strip())
         except (ValueError, AttributeError):
@@ -225,6 +249,7 @@ def main(page):
                     else:
                         camps_mesures[i][j].value = ""
 
+            actualitzar_visibilitat_punts()
             resultats.controls.clear()
             missatge.value = "Mesures carregades correctament."
             missatge.color = "#166534"
@@ -251,8 +276,8 @@ def main(page):
         camp_llindar,
         camp_nombre_punts,
         ft.Text(
-            "S'utilitzaran les primeres files indicades. "
-            "Per a cada punt cal introduir les tres mesures.",
+            "Només es mostraran les files seleccionades. "
+            "Per a cada punt visible cal introduir les tres mesures.",
             size=12
         ),
         ft.Text("2. Mesures de la xarxa", size=18, weight=ft.FontWeight.BOLD)
@@ -285,6 +310,7 @@ def main(page):
     )
 
     page.add(ft.Column(elements, spacing=12))
+    actualitzar_visibilitat_punts()
 
 
 if __name__ == "__main__":
