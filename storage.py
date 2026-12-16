@@ -4,11 +4,13 @@ from pathlib import Path
 from analisi import convertir_rssi, validar_configuracions
 from models import Configuracio
 
+NUM_PUNTS_MAX = 5
+
 
 def guardar_dades(punts, llindar, configuracions, ruta):
-    """Desa els noms, el llindar i les mesures en un fitxer JSON."""
-    if len(punts) != 5:
-        raise ValueError("Cal desar exactament cinc punts.")
+    """Desa entre un i cinc punts, el llindar i les mesures en JSON."""
+    if len(punts) < 1 or len(punts) > NUM_PUNTS_MAX:
+        raise ValueError("Cal desar entre un i cinc punts de mesura.")
 
     punts_validats = []
     for punt in punts:
@@ -29,6 +31,9 @@ def guardar_dades(punts, llindar, configuracions, ruta):
 
     for configuracio in configuracions:
         mesures = {}
+
+        if len(configuracio.mesures) != len(punts_validats):
+            raise ValueError("Les configuracions han de tenir les mateixes mesures que els punts.")
 
         for punt in punts_validats:
             if punt not in configuracio.mesures:
@@ -54,7 +59,7 @@ def guardar_dades(punts, llindar, configuracions, ruta):
 
 
 def carregar_dades(ruta):
-    """Carrega les dades d'un JSON i comprova que tinguin l'estructura esperada."""
+    """Carrega un JSON amb entre un i cinc punts i valida les dades."""
     ruta = Path(ruta)
 
     try:
@@ -72,8 +77,8 @@ def carregar_dades(ruta):
         raise ValueError("El fitxer no conté totes les dades necessàries.")
 
     punts = dades["punts"]
-    if not isinstance(punts, list) or len(punts) != 5:
-        raise ValueError("El fitxer ha de contenir cinc punts de mesura.")
+    if not isinstance(punts, list) or len(punts) < 1 or len(punts) > NUM_PUNTS_MAX:
+        raise ValueError("El fitxer ha de contenir entre un i cinc punts de mesura.")
 
     punts_validats = []
     for punt in punts:
@@ -109,8 +114,8 @@ def carregar_dades(ruta):
             raise ValueError("El fitxer conté configuracions repetides.")
         noms_configuracions.append(nom)
 
-        if not isinstance(mesures_originals, dict) or len(mesures_originals) != 5:
-            raise ValueError("Cada configuració ha de contenir cinc mesures.")
+        if not isinstance(mesures_originals, dict) or len(mesures_originals) != len(punts_validats):
+            raise ValueError("Cada configuració ha de contenir una mesura per a cada punt.")
 
         mesures = {}
         for punt in punts_validats:
@@ -120,13 +125,10 @@ def carregar_dades(ruta):
 
         configuracions.append(Configuracio(nom, mesures))
 
-    dades_recuperades = {
+    configuracions = validar_configuracions(configuracions)
+
+    return {
         "punts": punts_validats,
         "llindar": llindar,
         "configuracions": configuracions
     }
-
-    # Tornem a comprovar que les tres configuracions comparteixen els mateixos punts.
-    dades_recuperades["configuracions"] = validar_configuracions(configuracions)
-
-    return dades_recuperades
