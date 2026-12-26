@@ -4,13 +4,14 @@ from pathlib import Path
 from analisi import convertir_rssi, validar_configuracions
 from models import Configuracio
 
+NUM_PUNTS_MIN = 2
 NUM_PUNTS_MAX = 5
 
 
 def guardar_dades(punts, llindar, configuracions, ruta):
-    """Desa entre un i cinc punts, el llindar i les mesures en JSON."""
-    if len(punts) < 1 or len(punts) > NUM_PUNTS_MAX:
-        raise ValueError("Cal desar entre un i cinc punts de mesura.")
+    """Desa entre dos i cinc punts, el llindar i les mesures en JSON."""
+    if len(punts) < NUM_PUNTS_MIN or len(punts) > NUM_PUNTS_MAX:
+        raise ValueError("Cal desar entre dos i cinc punts de mesura.")
 
     punts_validats = []
     for punt in punts:
@@ -59,7 +60,7 @@ def guardar_dades(punts, llindar, configuracions, ruta):
 
 
 def carregar_dades(ruta):
-    """Carrega un JSON amb entre un i cinc punts i valida les dades."""
+    """Carrega un JSON amb entre dos i cinc punts i valida les dades."""
     ruta = Path(ruta)
 
     try:
@@ -77,8 +78,8 @@ def carregar_dades(ruta):
         raise ValueError("El fitxer no conté totes les dades necessàries.")
 
     punts = dades["punts"]
-    if not isinstance(punts, list) or len(punts) < 1 or len(punts) > NUM_PUNTS_MAX:
-        raise ValueError("El fitxer ha de contenir entre un i cinc punts de mesura.")
+    if not isinstance(punts, list) or len(punts) < NUM_PUNTS_MIN or len(punts) > NUM_PUNTS_MAX:
+        raise ValueError("El fitxer ha de contenir entre dos i cinc punts de mesura.")
 
     punts_validats = []
     for punt in punts:
