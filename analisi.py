@@ -2,6 +2,7 @@ from math import isfinite
 
 from models import Configuracio, ResultatConfiguracio
 
+NUM_PUNTS_MIN = 2
 NUM_PUNTS_MAX = 5
 NUM_CONFIGURACIONS = 3
 
@@ -35,8 +36,8 @@ def validar_configuracions(configuracions):
         punts_referencia.append(punt)
 
     num_punts = len(punts_referencia)
-    if num_punts < 1 or num_punts > NUM_PUNTS_MAX:
-        raise ValueError("Cal comparar entre un i cinc punts de mesura.")
+    if num_punts < NUM_PUNTS_MIN or num_punts > NUM_PUNTS_MAX:
+        raise ValueError("Cal comparar entre dos i cinc punts de mesura.")
 
     noms_configuracions = []
     configuracions_valides = []
