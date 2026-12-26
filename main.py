@@ -1,4 +1,5 @@
 import flet as ft
+import flet_charts as fch
 from pathlib import Path
 
 from analisi import comparar_configuracions, convertir_rssi
@@ -142,8 +143,81 @@ def main(page):
 
         return punts, llindar, sistema.obtenir_configuracions()
 
+    def crear_grafica(comparacio):
+        """Crea una gràfica de barres amb els punts que compleixen el llindar."""
+        grups = []
+        etiquetes = [
+            "Router",
+            "Endoll A",
+            "Endoll B"
+        ]
+        colors = [
+            ft.Colors.BLUE,
+            ft.Colors.ORANGE,
+            ft.Colors.GREEN
+        ]
+
+        for i in range(len(comparacio["resultats"])):
+            resultat = comparacio["resultats"][i]
+
+            grups.append(
+                fch.BarChartGroup(
+                    x=i,
+                    rods=[
+                        fch.BarChartRod(
+                            from_y=0,
+                            to_y=resultat.punts_correctes,
+                            width=42,
+                            color=colors[i],
+                            tooltip=(
+                                resultat.nom + ": "
+                                + str(resultat.punts_correctes)
+                                + "/" + str(comparacio["num_punts"])
+                            ),
+                            border_radius=6
+                        )
+                    ]
+                )
+            )
+
+        etiquetes_eix = []
+        for i in range(len(etiquetes)):
+            etiquetes_eix.append(
+                fch.ChartAxisLabel(
+                    value=i,
+                    label=ft.Text(etiquetes[i])
+                )
+            )
+
+        grafica = fch.BarChart(
+            groups=grups,
+            bottom_axis=fch.ChartAxis(
+                labels=etiquetes_eix,
+                label_size=100
+            ),
+            left_axis=fch.ChartAxis(
+                title=ft.Text("Punts amb cobertura suficient"),
+                label_size=35
+            ),
+            horizontal_grid_lines=fch.ChartGridLines(
+                color=ft.Colors.GREY_300,
+                width=1
+            ),
+            min_y=0,
+            max_y=comparacio["num_punts"],
+            interactive=True,
+            border=ft.Border.all(1, ft.Colors.GREY_300),
+            height=280
+        )
+
+        return ft.Container(
+            content=grafica,
+            padding=10,
+            border_radius=8
+        )
+
     def mostrar_resultats(comparacio):
-        """Mostra la recomanació i el resum de cada configuració."""
+        """Mostra la recomanació, la gràfica i el resum de cada configuració."""
         resultats.controls.clear()
 
         if len(comparacio["guanyadores"]) == 1:
@@ -157,6 +231,19 @@ def main(page):
 
         resultats.controls.append(
             ft.Text(text_recomanacio, size=18, weight=ft.FontWeight.BOLD)
+        )
+        resultats.controls.append(
+            ft.Text("Comparació visual de la cobertura", size=16, weight=ft.FontWeight.BOLD)
+        )
+        resultats.controls.append(crear_grafica(comparacio))
+        resultats.controls.append(
+            ft.Text(
+                "La gràfica mostra quants punts compleixen el llindar en cada "
+                "configuració. Si hi ha empat, el programa aplica el criteri "
+                "del senyal del punt més feble.",
+                size=12,
+                color="#64748b"
+            )
         )
 
         num_punts = comparacio["num_punts"]
