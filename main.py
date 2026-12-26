@@ -193,7 +193,7 @@ def main(page):
             groups=grups,
             bottom_axis=fch.ChartAxis(
                 labels=etiquetes_eix,
-                label_size=100
+                label_size=70
             ),
             left_axis=fch.ChartAxis(
                 title=ft.Text("Punts amb cobertura suficient"),
