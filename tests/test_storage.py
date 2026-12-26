@@ -40,7 +40,7 @@ class TestStorage(unittest.TestCase):
             self.assertEqual(dades["configuracions"][0].mesures["Sala"], -50)
 
     def test_desar_i_carregar_diferents_quantitats_de_punts(self):
-        for num_punts in [1, 3, 5]:
+        for num_punts in [2, 3, 5]:
             with self.subTest(num_punts=num_punts):
                 with tempfile.TemporaryDirectory() as carpeta:
                     ruta = Path(carpeta) / "mesures.json"
@@ -64,6 +64,34 @@ class TestStorage(unittest.TestCase):
             ]
             with self.assertRaises(ValueError):
                 guardar_dades([], -67, configuracions, ruta)
+
+    def test_no_permet_desar_un_punt(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / "mesures.json"
+            punts = ["Sala"]
+            configuracions = self.crear_configuracions(punts)
+
+            with self.assertRaises(ValueError):
+                guardar_dades(punts, -67, configuracions, ruta)
+
+    def test_no_permet_carregar_un_punt(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / "mesures.json"
+            dades = {
+                "punts": ["Sala"],
+                "llindar": -67,
+                "configuracions": [
+                    {"nom": "Router", "mesures": {"Sala": -50}},
+                    {"nom": "Endoll A", "mesures": {"Sala": -60}},
+                    {"nom": "Endoll B", "mesures": {"Sala": -55}}
+                ]
+            }
+
+            with open(ruta, "w", encoding="utf-8") as fitxer:
+                json.dump(dades, fitxer)
+
+            with self.assertRaises(ValueError):
+                carregar_dades(ruta)
 
     def test_fitxer_inexistent(self):
         with tempfile.TemporaryDirectory() as carpeta:
