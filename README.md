@@ -1,6 +1,6 @@
 # Assistent per triar la ubicació d'un repetidor Wi-Fi
 
-Aplicació en Python amb una interfície gràfica Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en entre un i cinc punts d'un habitatge.
+Aplicació en Python amb una interfície gràfica Flet per comparar tres configuracions Wi-Fi a partir de mesures RSSI introduïdes manualment en entre dos i cinc punts d'un habitatge.
 
 ## Funcionament
 
