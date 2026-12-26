@@ -45,18 +45,15 @@ class TestAnalisi(unittest.TestCase):
         resultat = comparar_configuracions(configuracions, -67)
         self.assertEqual(resultat["guanyadores"], ["Router", "Endoll A"])
 
-    def test_comparar_un_punt(self):
+    def test_no_permet_un_punt(self):
         configuracions = [
             self.crear_configuracio("Router", [-70]),
             self.crear_configuracio("Endoll A", [-60]),
             self.crear_configuracio("Endoll B", [-65])
         ]
-        resultat = comparar_configuracions(configuracions, -67)
 
-        self.assertEqual(resultat["num_punts"], 1)
-        self.assertEqual(resultat["resultats"][0].punts_correctes, 0)
-        self.assertEqual(resultat["resultats"][1].punts_correctes, 1)
-        self.assertEqual(resultat["guanyadores"], ["Endoll A"])
+        with self.assertRaises(ValueError):
+            comparar_configuracions(configuracions, -67)
 
     def test_comparar_tres_punts(self):
         configuracions = [
