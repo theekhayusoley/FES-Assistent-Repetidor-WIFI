@@ -29,7 +29,7 @@ def main(page):
     )
 
     missatge = ft.Text(
-        "Tria entre 1 i 5 punts. Per cada punt cal introduir les tres mesures."
+        "Tria entre 2 i 5 punts. Per cada punt cal introduir les tres mesures."
     )
     resultats = ft.Column(spacing=8)
     camps_punts = []
@@ -78,13 +78,13 @@ def main(page):
         try:
             num_punts = int(camp_nombre_punts.value.strip())
         except (ValueError, AttributeError):
-            missatge.value = "El nombre de punts ha de ser un número entre 1 i 5."
+            missatge.value = "El nombre de punts ha de ser un número entre 2 i 5."
             missatge.color = "#b91c1c"
             page.update()
             return
 
-        if num_punts < 1 or num_punts > 5:
-            missatge.value = "Has de seleccionar entre un i cinc punts."
+        if num_punts < 2 or num_punts > 5:
+            missatge.value = "Has de seleccionar entre dos i cinc punts."
             missatge.color = "#b91c1c"
             page.update()
             return
@@ -97,7 +97,7 @@ def main(page):
         page.update()
 
     camp_nombre_punts = ft.TextField(
-        label="Nombre de punts a comparar (1-5)",
+        label="Nombre de punts a comparar (2-5)",
         value="5",
         width=230,
         on_change=actualitzar_visibilitat_punts
@@ -108,10 +108,10 @@ def main(page):
         try:
             num_punts = int(camp_nombre_punts.value.strip())
         except (ValueError, AttributeError):
-            raise ValueError("El nombre de punts ha de ser un número entre 1 i 5.")
+            raise ValueError("El nombre de punts ha de ser un número entre 2 i 5.")
 
-        if num_punts < 1 or num_punts > 5:
-            raise ValueError("Has de seleccionar entre un i cinc punts.")
+        if num_punts < 2 or num_punts > 5:
+            raise ValueError("Has de seleccionar entre dos i cinc punts.")
 
         punts = []
 
